@@ -8,28 +8,31 @@
 import SwiftUI
 
 struct ListView: View {
-    var loading = true
-    var body: some View
+    @State var loading = true
+    @State var selectedEvent: EventModel?
+    @Environment(UurroosterDataStore.self) var uurroosterDataStore
+    var body: some View {
         NavigationSplitView {
             if loading {
-                Text("Loading...")
+                ProgressView("Loading...")
             } else {
-                List(UurroosterState.uurrooster, id: \.self, selection: $selectedEvent) { event in
+                Text("Uurroosster").font(.largeTitle)
+                List(uurroosterDataStore.uurrooster, id: \.self, selection: $selectedEvent) { event in
                     Divider().opacity(0)
-                    VStack{
-                        
+                    VStack(alignment: .leading){
+                        Text("\(DateUtil.formatDateTime(date: event.startDateTime))").font(.title3)
+                        Text("\(event.title)").lineLimit(4)
+                    }
                 }
             }
         } detail: {
-            <#code#>
-        }.Task{
-            await UurroosterState.load
+            Text("Selecteer een evenement")
+            if let selectedEvent = selectedEvent {
+                DetailView(selectedEvent: selectedEvent)
+            }
+        }.task {
+            await uurroosterDataStore.loadData()
             loading = false
         }
-
     }
-}
-
-#Preview {
-    ListView()
 }

@@ -9,9 +9,10 @@ import SwiftUI
 
 @main
 struct vives_eventsApp: App {
+    @State var uurroosterDataStore = UurroosterDataStore()
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ContentView().environment(uurroosterDataStore)
         }
     }
 }
